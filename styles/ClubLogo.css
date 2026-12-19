@@ -1,0 +1,5 @@
+/* Keep the supplied stacked lockup in the site's cream-and-gold palette. */
+.club-logo{display:inline-flex;align-items:center;width:max-content;min-height:44px;text-decoration:none}
+.club-logo-name{display:block;width:clamp(6.5rem,10.4vw,10rem);height:auto;filter:drop-shadow(0 2px 5px #100e0baa)}
+.think-footer-brand .club-logo-name{width:clamp(6.5rem,9vw,8.3rem)}
+.club-logo:focus-visible{outline:2px solid #ffc52d;outline-offset:5px}

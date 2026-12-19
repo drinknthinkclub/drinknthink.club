@@ -1,0 +1,32 @@
+{
+  "name": "drinknthink.club",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "oxlint components app",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/antonio": "^5.3.1",
+    "@fontsource/lobster": "^5.3.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.1.2"
+  }
+}
