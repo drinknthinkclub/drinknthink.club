@@ -1,6 +1,6 @@
 # Drink N Think — Next.js
 
-A standalone Next.js App Router migration of the React/Vite site in the parent directory. The original app remains available unchanged.
+The Drink N Think website, built with Next.js App Router and TypeScript.
 
 Requires Node.js 20.9 or newer.
 
@@ -30,3 +30,7 @@ npm start
 Browser media preferences are initialized after hydration. GSAP scroll animations, Lenis scrolling, video controls, dialogs, anchor navigation, and reduced-motion behavior are retained. Standard image and video elements preserve the original animation and media behavior.
 
 The original `noindex,nofollow` robots setting is preserved in the Next.js metadata. Change it in `app/layout.tsx` when the site is ready to be indexed.
+
+## AWS Amplify
+
+Connect this repository in Amplify as a single app (leave monorepo disabled). The root `amplify.yml` installs dependencies with npm, builds with Node.js 22, and deploys `.next`.
