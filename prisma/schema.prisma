@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model Event {
+  id String @id @default(uuid())
+  name String
+  summary String
+  description String
+  coverUrl String
+  coverAlt String
+  eventType String
+  amenities String[] @default([])
+  capacity Int
+  pricePaise Int
+  startsAt DateTime
+  endsAt DateTime
+  timezone String @default("Asia/Kolkata")
+  venue String
+  address String
+  mapsUrl String?
+  speaker String?
+  speakerBio String?
+  inclusions String?
+  bookingTerms String?
+  ageRestriction String?
+  status String @default("DRAFT")
+  soldOut Boolean @default(false)
+  bookingMode String @default("EXTERNAL")
+  bookingUrl String?
+  bookingLinks Json @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, startsAt])
+}

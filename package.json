@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint components app",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -16,11 +19,30 @@
   "dependencies": {
     "@fontsource-variable/antonio": "^5.3.1",
     "@fontsource/lobster": "^5.3.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/turbopack": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "dotenv": "^18.0.10",
     "gsap": "^3.15.1",
     "lenis": "^1.3.31",
+    "lucide-react": "^1.94.0",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "radix-ui": "^1.9.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

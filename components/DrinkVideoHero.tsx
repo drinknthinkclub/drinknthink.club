@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState} from 'react'
 import ClubLogo from './ClubLogo'
+import SiteNavigation from './SiteNavigation'
 const base='/media/drink-video-hero/'
 const facts=['1 SHARP SPEAKER','1 WILD QUESTION','UNLIMITED SEATS','COLD DRINKS']
 export default function DrinkVideoHero(){
@@ -29,7 +30,10 @@ export default function DrinkVideoHero(){
  return <section className="hero drink-film-hero" aria-labelledby="drink-film-title"><div className="hero-stage">
   <video key={mode} ref={ref} className="drink-film-video" src={base+'salon-'+mode+'.mp4'} poster={base+'salon-'+mode+'.jpg'} muted loop playsInline preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setPlaying(false)} aria-hidden="true"/>
   <div className="drink-film-shade" aria-hidden="true"/>
-  <ClubLogo className="drink-film-brand"/>
+  <header className="drink-film-header">
+   <ClubLogo className="drink-film-brand"/>
+   <SiteNavigation/>
+  </header>
   <div className="drink-film-copy">
    <p className="drink-film-kicker"><span>BENGALURU AFTER WORK</span></p>
    <h1 id="drink-film-title"><span className="drink-film-line"><span>BIG QUESTIONS.</span></span><span className="drink-film-line drink-film-gold"><span>SMALL ROOM.</span></span></h1>
