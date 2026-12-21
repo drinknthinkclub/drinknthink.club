@@ -1,6 +1,7 @@
 'use client'
 import { getBookingLinks } from '../../../../lib/booking-links'
 import Link from 'next/link'
+import { MapPin, ArrowUpRight } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEventsApi } from '../../../../lib/event-client'
 import { eventDate, eventPrice } from '../../../../lib/event-display'
@@ -21,15 +22,25 @@ export default function EventPage() {
   if (!event) return null
   const bookingLinks = getBookingLinks(event)
   const closed = event.status === 'CANCELLED' ? 'Event cancelled' : event.endsAt < now ? 'Event ended' : event.soldOut ? 'Sold out' : null
-  return <>
-    <section className="public-section event-detail"><Link className="public-text-link" href="/events">← All events</Link><header className="event-detail-heading"><p className="public-eyebrow">{event.eventType}</p><h1>{event.name}</h1><p>{event.summary}</p></header><img className="event-cover" src={event.coverUrl} alt={event.coverAlt} width="1200" height="750"/>
-    <div className="event-detail-grid"><div><h2>About the event</h2><p className="event-prose">{event.description}</p>
-      {event.speaker && <><h2>Your speaker</h2><h3>{event.speaker}</h3><p className="event-prose">{event.speakerBio}</p></>}
-      {event.inclusions && <><h2>What’s included</h2><p className="event-prose">{event.inclusions}</p></>}
-      {event.amenities.length > 0 && <><h2>Amenities</h2><ul>{event.amenities.map(item => <li key={item}>{item}</li>)}</ul></>}
-      {event.bookingTerms && <><h2>Booking terms</h2><p className="event-prose">{event.bookingTerms}</p></>}
-    </div><aside className="event-booking"><h2>{eventPrice(event.pricePaise)}</h2><p><strong>When</strong><br/>{eventDate(event.startsAt)} – {eventDate(event.endsAt)} IST</p><p><strong>Where</strong><br/>{event.venue}<br/>{event.address}</p><p>Capacity: {event.capacity} seats</p>{event.ageRestriction && <p>Age restriction: {event.ageRestriction}</p>}
-      {event.mapsUrl && <a className="public-text-link" href={event.mapsUrl} target="_blank" rel="noopener noreferrer">View map ↗</a>}
-      {closed ? <p role="status"><strong>{closed}</strong></p> : event.bookingMode === 'EXTERNAL' && bookingLinks.length > 0 ? <>{bookingLinks.map(link => <a key={link.url} className="public-button" href={link.url} target="_blank" rel="noopener noreferrer">{bookingLogo(link.url) && <img className="booking-platform-logo" src={bookingLogo(link.url)!} alt="" aria-hidden="true"/>}<span>{link.label} ↗</span></a>)}<p className="event-note">Opens our external booking provider. Availability, final charges, payment, and ticket delivery are handled there.</p></> : <p>Booking is not currently available.</p>}
-    </aside></div></section></>
+  return <section className="event-overview">
+    <Link className="event-back" href="/events">← All events</Link>
+    <div className="event-top-grid">
+      <div className="event-visual"><img src={event.coverUrl} alt={event.coverAlt} width="1200" height="675"/></div>
+      <div className="event-top-info">
+        <p className="public-eyebrow">{event.eventType}</p><h1>{event.name}</h1><p className="event-summary">{event.summary}</p>
+        <dl className="event-facts"><div><dt>Date & time</dt><dd>{eventDate(event.startsAt)} IST<br/><small>Ends {eventDate(event.endsAt)} IST</small></dd></div><div><dt>Venue</dt><dd>{event.venue}{event.mapsUrl && <a className="event-map-link" href={event.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${event.venue} on map (opens in a new tab)`}><MapPin size={15} aria-hidden="true"/><span>View map</span><ArrowUpRight size={14} aria-hidden="true"/></a>}</dd></div><div><dt>Capacity</dt><dd>{event.capacity} seats{event.ageRestriction && ` · ${event.ageRestriction}`}</dd></div></dl>
+        <div className="event-top-booking"><div className="event-price"><strong>{eventPrice(event.pricePaise)}</strong><span>per ticket</span></div>
+        {closed ? <p role="status"><strong>{closed}</strong></p> : event.bookingMode === 'EXTERNAL' && bookingLinks.length > 0 ? <><div className="event-booking-options">{bookingLinks.map(link => <a key={link.url} className="event-booking-option" href={link.url} target="_blank" rel="noopener noreferrer">{bookingLogo(link.url) && <img className={`booking-platform-logo ${bookingLogo(link.url)?.includes('district') ? 'is-district' : ''}`} src={bookingLogo(link.url)!} alt="" aria-hidden="true"/>}<span>{link.label}</span><span aria-hidden="true">↗</span></a>)}</div><p className="event-booking-hint">Checkout and ticket delivery are handled by your selected platform.</p></> : <p>Booking is not currently available.</p>}
+        </div>
+      </div>
+    </div>
+    <div className="event-info-grid">
+      <section className="event-about"><h2>About the event</h2><p className="event-prose">{event.description}</p>
+      {event.speaker && <details><summary>Your speaker · {event.speaker}</summary><p className="event-prose">{event.speakerBio || event.speaker}</p></details>}
+      {event.inclusions && <details><summary>What’s included</summary><p className="event-prose">{event.inclusions}</p></details>}
+      {event.bookingTerms && <details><summary>Booking & cancellation terms</summary><p className="event-prose">{event.bookingTerms}</p></details>}
+      </section>
+      <aside className="event-venue-details"><h2>Good to know</h2><h3>{event.venue}</h3><p>{event.address}</p>{event.amenities.length > 0 && <><h3>Amenities</h3><ul className="event-amenity-tags">{event.amenities.map(item => <li key={item}>{item}</li>)}</ul></>}</aside>
+    </div>
+  </section>
 }
