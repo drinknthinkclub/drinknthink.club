@@ -4,7 +4,10 @@ export class ApiError extends Error {
 }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin')
-  if (!origin || origin !== new URL(request.url).origin) throw new ApiError(403, 'Cross-origin writes are not allowed.')
+  // Amplify's reverse proxy can expose an internal origin in request.url.
+  // Trust only our explicit public origins, never arbitrary forwarded headers.
+  const publicOrigins = ['https://drinknthink.club', 'https://www.drinknthink.club']
+  if (!origin || (origin !== new URL(request.url).origin && !publicOrigins.includes(origin))) throw new ApiError(403, 'Cross-origin writes are not allowed.')
 }
 export async function eventFormData(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('multipart/form-data')) throw new ApiError(415, 'Send multipart form data.')
