@@ -6,8 +6,8 @@ export default function LoginForm({ url, publishableKey }: { url: string; publis
   const [setup, setSetup] = useState(false)
   const [linkError, setLinkError] = useState('')
   const [checking, setChecking] = useState(false)
-  const [error, action, pending] = useActionState(login, null)
-  const [passwordError, passwordAction, updating] = useActionState(setPassword, null)
+  const [error, action, pending] = useActionState(login, {})
+  const [passwordError, passwordAction, updating] = useActionState(setPassword, {})
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1))
     const access_token = hash.get('access_token'), refresh_token = hash.get('refresh_token')
@@ -23,11 +23,14 @@ export default function LoginForm({ url, publishableKey }: { url: string; publis
       setChecking(false)
     })
   }, [url, publishableKey])
+  useEffect(() => {
+    if (error.success || passwordError.success) window.location.replace('/admin/dashboard')
+  }, [error.success, passwordError.success])
   if (checking) return <p role="status">Verifying your invitation…</p>
-  if (setup) return <form action={passwordAction} className="admin-form"><label>Choose your password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required/></label>{passwordError && <p role="alert">{passwordError}</p>}<button disabled={updating}>{updating ? 'Saving…' : 'Set password and continue'}</button></form>
+  if (setup) return <form action={passwordAction} className="admin-form"><label>Choose your password<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required/></label>{passwordError.error && <p role="alert">{passwordError.error}</p>}<button disabled={updating}>{updating ? 'Saving…' : 'Set password and continue'}</button></form>
   return <form action={action} className="admin-form">
     <label>Email<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
     <label>Password<input name="password" type="password" autoComplete="current-password" required maxLength={200}/></label>
-    {(error || linkError) && <p role="alert">{error || linkError}</p>}<button className="public-button" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
+    {(error.error || linkError) && <p role="alert">{error.error || linkError}</p>}<button className="public-button" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
   </form>
 }
