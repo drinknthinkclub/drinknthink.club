@@ -8,6 +8,7 @@ frontend:
         - npm ci --cache .npm --prefer-offline
     build:
       commands:
+        - node scripts/check-database.mjs
         - node scripts/amplify-env.mjs
         - npm run build
   artifacts:
