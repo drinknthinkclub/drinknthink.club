@@ -29,13 +29,10 @@
 .drink-film-nav{display:flex;align-items:center;gap:clamp(1rem,2.8vw,3rem)}
 .drink-film-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .2rem;color:#fff3e4;text-decoration:none;font:700 clamp(.85rem,1.25vw,1.1rem)/1.2 var(--title);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 2px 10px #100e0b}
 .drink-film-nav a:hover{color:#ffc52d;text-decoration:underline;text-underline-offset:.35em}
-.drink-film-nav .drink-film-nav-tickets{padding:.7rem 1.1rem;border:1px solid #ffc52d;border-radius:999px;color:#ffc52d;background:#100e0b55}
-.drink-film-nav .drink-film-nav-tickets:hover{background:#ffc52d;color:#22170b;text-shadow:none;text-decoration:none}
 @media(max-width:640px){
  .drink-film-header{top:12px;left:20px;right:20px;gap:1rem}
  .drink-film-nav{display:grid;grid-template-columns:repeat(2,max-content);column-gap:.9rem;row-gap:0}
  .drink-film-nav a{font-size:.76rem;letter-spacing:.04em;padding:.45rem .1rem}
- .drink-film-nav .drink-film-nav-tickets{padding:.45rem .65rem}
  .hero.drink-film-hero{min-height:620px}
  .drink-film-copy{padding-top:6rem}
 }

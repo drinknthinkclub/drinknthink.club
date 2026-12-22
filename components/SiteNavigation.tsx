@@ -18,7 +18,6 @@ export default function SiteNavigation() {
   const [open, setOpen] = useState(false)
   return <><nav className="drink-film-nav" aria-label="Main navigation">
     {links.map(({ href, label }) => <Link key={href} href={href}
-      className={href === '/tickets' ? 'drink-film-nav-tickets' : undefined}
       aria-current={pathname === href ? 'page' : undefined}>{label}</Link>)}
   </nav>
   <Dialog.Root open={open} onOpenChange={setOpen}>
