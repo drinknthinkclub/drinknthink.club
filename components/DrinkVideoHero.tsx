@@ -39,7 +39,7 @@ export default function DrinkVideoHero(){
    <h1 id="drink-film-title"><span className="drink-film-line"><span>BIG QUESTIONS.</span></span><span className="drink-film-line drink-film-gold"><span>SMALL ROOM.</span></span></h1>
    <p className="drink-film-sub">Weeknight pub talks for curious people.</p>
    <ul className="drink-film-facts" aria-label="Event format">{facts.map((x,i)=><li key={x}>{i>0&&<span aria-hidden="true">•</span>}{x}</li>)}</ul>
-   <a className="drink-film-cta" href="#flavors">JOIN THE CONVERSATION <span aria-hidden="true">→</span></a>
+   <a className="drink-film-cta" href="/events">JOIN THE CONVERSATION <span aria-hidden="true">→</span></a>
    <div className="drink-film-social" aria-label="Tickets and social links">
     <a className="drink-film-social-link" href="https://www.instagram.com/drinknthink.club" target="_blank" rel="noopener noreferrer"><img src={base+'instagram.png'} alt="" width="20" height="20"/><span>Follow on Instagram</span></a>
    </div>
