@@ -265,21 +265,6 @@ export default function App() {
    .to(track,{x:()=>-travel(),force3D:true,ease:'none',duration:1},0)
 
   })
-  mm.add('(max-width: 800px) and (prefers-reduced-motion: no-preference)',()=>{
-   const section=root.current!.querySelector<HTMLElement>('.talk-format')!
-   const track=section.querySelector<HTMLElement>('.flavor-track')!
-   const title=section.querySelector<HTMLElement>('.flavors-title')!
-   const stage=section.querySelector<HTMLElement>('.format-stage')!
-   const travel=()=>Math.max(1,track.scrollWidth-section.clientWidth)
-   // A native sticky stage stays in sync with touch scroll and never switches to fixed positioning.
-   gsap.timeline({scrollTrigger:{
-    trigger:section,start:'top top',end:'bottom bottom',
-    scrub:.65,invalidateOnRefresh:true,
-   }})
-    .to(title,{x:()=>-section.clientWidth*.48,opacity:0,ease:'power1.inOut',duration:.24},0)
-    .to(track,{x:()=>-travel(),force3D:true,ease:'none',duration:1},0)
-    .to(track,{y:()=>Math.min(0,(stage.clientHeight-track.offsetHeight)/2-track.offsetTop),ease:'power1.inOut',duration:.32},0)
-  })
   mm.add('(min-width: 801px) and (prefers-reduced-motion: no-preference)',()=>{
    const stableStage=root.current!.querySelector<HTMLElement>('.talk-iris-stage')!
    const rows=[...root.current!.querySelectorAll<HTMLElement>('.conversation-chapter')].map((row,i)=>{
@@ -321,9 +306,32 @@ export default function App() {
      .from(copy.querySelectorAll<HTMLElement>('small,p'),{y:13,opacity:.62,duration:.49,stagger:.08},.24)
    })
   })
-  const refresh=()=>ScrollTrigger.refresh()
+  mm.add('(max-width: 800px) and (prefers-reduced-motion: no-preference)',()=>{
+   const section=root.current!.querySelector<HTMLElement>('.talk-format')!
+   const track=section.querySelector<HTMLElement>('.flavor-track')!
+   const stage=section.querySelector<HTMLElement>('.format-stage')!
+   const travel=()=>Math.max(0,track.scrollWidth-section.clientWidth)
+   // End at the sticky stage bottom so no empty viewport remains below the cards.
+   gsap.to(track,{x:()=>-travel(),ease:'none',scrollTrigger:{
+    trigger:section,start:'top top',end:()=>'+='+Math.max(1,section.offsetHeight-stage.offsetHeight),scrub:true,invalidateOnRefresh:true,
+   }})
+  })
+  let refreshFrame = 0
+  const refresh=()=>{
+   cancelAnimationFrame(refreshFrame)
+   refreshFrame=requestAnimationFrame(()=>{if(root.current)ScrollTrigger.refresh()})
+  }
+  // Event cards arrive after scroll positions have initially been measured.
+  // Observe only that section to avoid refresh loops from pin spacers.
+  const upcoming = root.current?.querySelector('.landing-upcoming')
+  const upcomingObserver = new ResizeObserver(refresh)
+  if(upcoming)upcomingObserver.observe(upcoming)
   document.fonts.ready.then(()=>{if(root.current)refresh()})
-  return ()=>mm.revert()
+  return ()=>{
+   upcomingObserver.disconnect()
+   cancelAnimationFrame(refreshFrame)
+   mm.revert()
+  }
  },[])
  return <div className="experience" id="top" ref={root}>
  <main>

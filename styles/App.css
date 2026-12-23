@@ -158,3 +158,29 @@
  .conversation-night .chapter-intro h2{font-size:clamp(2rem,9vw,2.55rem)}
  .house-rules-intro h2{font-size:clamp(2.2rem,10vw,2.9rem)}
 }
+
+/* Mobile format cards follow normal vertical scrolling. */
+@media(max-width:800px){
+ .flavors.talk-format{display:block;height:auto;min-height:0;padding:2.5rem 0 2rem;overflow:hidden}
+ .talk-format .format-stage{display:block;position:static;height:auto;padding:0;overflow:visible}
+ .talk-format .flavors-title{position:relative;inset:auto;width:auto;margin:0 7vw 2rem;transform:none;opacity:1}
+ .talk-format .flavor-track{display:flex;flex-direction:column;position:relative;width:100%;min-height:0;padding:1rem 7vw 1.5rem;gap:1.5rem;overflow:visible;scroll-snap-type:none;touch-action:pan-y;transform:none}
+ .talk-format .talk-card{flex:none;width:100%;height:clamp(20rem,58svh,30rem);min-height:0;scroll-snap-align:none;transform:none;transition:none}
+}
+
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+ .flavors.talk-format{height:calc(clamp(12rem,48svh,27rem) + 14rem + 280vw);padding:0;overflow:visible}
+ .talk-format .format-stage{position:sticky;top:0;height:calc(clamp(12rem,48svh,27rem) + 14rem);overflow:clip;padding:1rem 0 1.5rem}
+ .talk-format .flavors-title{font-size:clamp(2rem,8vw,3.5rem);height:10.25rem;margin:0 7vw 1.25rem}
+ .talk-format .flavor-track{flex-direction:row;width:max-content;padding:0 7vw;gap:6vw;overflow:visible;touch-action:pan-y;will-change:transform}
+ .talk-format .talk-card{flex:0 0 80vw;width:80vw;height:clamp(12rem,48svh,27rem);transform:none;opacity:1}
+}
+
+/* Keep the sticky stage sized to the original cards and heading. */
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+ .flavors.talk-format{--mobile-format-card-height:clamp(12rem,48svh,27rem);--mobile-format-stage-height:calc(var(--mobile-format-card-height) + 14rem);height:calc(var(--mobile-format-stage-height) + 280vw)}
+ .talk-format .format-stage{height:var(--mobile-format-stage-height);display:block;box-sizing:border-box;padding:1rem 0 1.5rem}
+ .talk-format .flavors-title{height:10.25rem;margin-bottom:1.25rem}
+ .talk-format .flavor-track{height:var(--mobile-format-card-height);min-height:0;align-items:start}
+ .talk-format .talk-card{height:var(--mobile-format-card-height);min-height:0;align-self:auto}
+}
