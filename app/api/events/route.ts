@@ -3,7 +3,7 @@ import { apiAdmin, eventFormData, handleApi, json, sameOrigin } from '../../../l
 import { persistEvent } from '../../../lib/events'
 export const runtime = 'nodejs'
 export async function GET() {
-  return handleApi(async () => json({ events: await db().event.findMany({ where: { status: { in: ['PUBLISHED', 'CANCELLED'] } }, orderBy: { startsAt: 'asc' } }) }))
+  return handleApi(async () => json({ events: await db().event.findMany({ where: { status: { in: ['COMING_SOON', 'PUBLISHED', 'CANCELLED'] } }, orderBy: { startsAt: 'asc' } }) }))
 }
 export async function POST(request: Request) {
   return handleApi(async () => {

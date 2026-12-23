@@ -29,7 +29,7 @@ export async function persistEvent(form: FormData, id?: string) {
   }
   if (!coverUrl) throw new ApiError(400, 'Upload a cover image.')
   const { price, ...fields } = parsed.data
-  const data = { ...fields, bookingUrl: fields.bookingLinks[0]?.url || fields.bookingUrl || '', coverUrl, pricePaise: Math.round(price * 100), startsAt: new Date(fields.startsAt), endsAt: new Date(fields.endsAt), timezone: 'Asia/Kolkata', bookingMode: 'EXTERNAL' }
+  const data = { ...fields, bookingUrl: fields.bookingLinks[0]?.url || fields.bookingUrl || '', coverUrl, pricePaise: price == null ? null : Math.round(price * 100), startsAt: fields.startsAt ? new Date(fields.startsAt) : null, endsAt: fields.endsAt ? new Date(fields.endsAt) : null, timezone: 'Asia/Kolkata', bookingMode: 'EXTERNAL' }
   let savedId: string
   try {
     const event = id ? await db().event.update({ where: { id }, data }) : await db().event.create({ data })

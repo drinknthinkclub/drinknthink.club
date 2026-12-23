@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 export async function GET(_: Request, context: Context) {
   return handleApi(async () => {
     const { id } = await context.params
-    const event = await db().event.findFirst({ where: { id, status: { in: ['PUBLISHED', 'CANCELLED'] } } })
+    const event = await db().event.findFirst({ where: { id, status: { in: ['COMING_SOON', 'PUBLISHED', 'CANCELLED'] } } })
     if (!event) throw new ApiError(404, 'Event not found.')
     return json({ event })
   })

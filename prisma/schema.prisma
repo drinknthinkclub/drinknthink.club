@@ -13,10 +13,10 @@ model Event {
   coverAlt String
   eventType String
   amenities String[] @default([])
-  capacity Int
-  pricePaise Int
-  startsAt DateTime
-  endsAt DateTime
+  capacity Int?
+  pricePaise Int?
+  startsAt DateTime?
+  endsAt DateTime?
   timezone String @default("Asia/Kolkata")
   venue String
   address String

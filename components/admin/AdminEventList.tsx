@@ -16,6 +16,6 @@ export default function AdminEventList() {
     {signOutError && <p role="alert">{signOutError}</p>}
     {loading && <p role="status">Loading events…</p>}{error && <p role="alert">{error}</p>}
     {!loading && !error && events.length === 0 && <p>No events yet. Create your first draft to get started.</p>}
-    <div className="admin-list">{events.map(event => <article key={event.id}><img src={event.coverUrl} alt="" width="120" height="90"/><div><h2>{event.name}</h2><p>{eventDate(event.startsAt)} IST · {event.status}{event.soldOut ? ' · Sold out' : ''}</p></div><Link href={`/admin/events/${event.id}`}>Edit event →</Link><DeleteEventButton id={event.id} name={event.name}/></article>)}</div>
+    <div className="admin-list">{events.map(event => <article key={event.id}><img src={event.coverUrl} alt="" width="120" height="90"/><div><h2>{event.name}</h2><p>{event.startsAt ? `${eventDate(event.startsAt)} IST` : 'Date to be announced'} · {event.status}{event.soldOut ? ' · Sold out' : ''}</p></div><Link href={`/admin/events/${event.id}`}>Edit event →</Link><DeleteEventButton id={event.id} name={event.name}/></article>)}</div>
   </>
 }

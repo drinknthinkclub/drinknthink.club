@@ -9,3 +9,8 @@ test('multiple named booking platforms validate',()=>assert.equal(eventSchema.sa
 test('reject unsafe additional booking link',()=>assert.equal(eventSchema.safeParse({...valid,bookingLinks:[{label:'Unsafe',url:'javascript:alert(1)'}]}).success,false))
 test('reject unnamed booking button',()=>assert.equal(eventSchema.safeParse({...valid,bookingLinks:[{label:'',url:'https://example.com'}]}).success,false))
 test('reject more than ten booking platforms',()=>assert.equal(eventSchema.safeParse({...valid,bookingLinks:Array.from({length:11},()=>({label:'Book',url:'https://example.com'}))}).success,false))
+const concept = {...valid,status:'COMING_SOON',capacity:'',price:'',startsAt:'',endsAt:'',venue:'',address:'',bookingUrl:''}
+test('coming soon saves without finalized logistics or booking link',()=>{const result=eventSchema.safeParse(concept);assert.equal(result.success,true);assert.equal(result.data.startsAt,null);assert.equal(result.data.price,null);assert.equal(result.data.capacity,null)})
+for(const field of ['startsAt','endsAt','capacity','price','venue','address']) test(`publishing requires ${field}`,()=>assert.equal(eventSchema.safeParse({...valid,[field]:''}).success,false))
+test('coming soon still requires event concept details',()=>assert.equal(eventSchema.safeParse({...concept,name:'',summary:'',description:''}).success,false))
+test('coming soon rejects invalid optional date',()=>assert.equal(eventSchema.safeParse({...concept,startsAt:'not-a-date'}).success,false))

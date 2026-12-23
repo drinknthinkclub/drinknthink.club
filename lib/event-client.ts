@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import type { Event } from '@prisma/client'
-type EventJSON = Omit<Event, 'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt'> & { startsAt: string; endsAt: string; createdAt: string; updatedAt: string }
+type EventJSON = Omit<Event, 'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt'> & { startsAt: string | null; endsAt: string | null; createdAt: string; updatedAt: string }
 function hydrate(event: EventJSON): Event {
-  return { ...event, startsAt: new Date(event.startsAt), endsAt: new Date(event.endsAt), createdAt: new Date(event.createdAt), updatedAt: new Date(event.updatedAt) }
+  return { ...event, startsAt: event.startsAt ? new Date(event.startsAt) : null, endsAt: event.endsAt ? new Date(event.endsAt) : null, createdAt: new Date(event.createdAt), updatedAt: new Date(event.updatedAt) }
 }
 export function useEventsApi(url: string) {
   const [result, setResult] = useState<{ events: Event[]; loading: boolean; error: string; status: number; now: Date }>({ events: [], loading: true, error: '', status: 0, now: new Date(0) })
