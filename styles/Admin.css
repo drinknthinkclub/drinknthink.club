@@ -9,3 +9,6 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.event-editor *{animation:none!important;transition:none!important}}
 
 .event-editor textarea[name=description]{min-height:145px}.event-editor textarea[name=summary]{min-height:76px}
+
+.editor-save-spinner{animation:editor-save-spin 0.8s linear infinite}
+@keyframes editor-save-spin{to{transform:rotate(360deg)}}

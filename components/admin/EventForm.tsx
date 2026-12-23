@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -22,7 +22,6 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="editor-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
 }
 export default function EventForm({ event }: { event?: Event }) {
-  const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState(event?.status || 'DRAFT')
   const comingSoon = status === 'COMING_SOON'
@@ -37,7 +36,6 @@ export default function EventForm({ event }: { event?: Event }) {
   const [preview, setPreview] = useState(event?.coverUrl || '')
   const [name, setName] = useState(event?.name || '')
   const [summary, setSummary] = useState(event?.summary || '')
-  const errorRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   useEffect(() => {
     if (!coverFile) return
@@ -47,9 +45,8 @@ export default function EventForm({ event }: { event?: Event }) {
     setPreview(url)
     return () => URL.revokeObjectURL(url)
   }, [coverFile])
-  useEffect(() => { if (error) errorRef.current?.focus() }, [error])
   async function submit(form: FormData) {
-    setPending(true); setError('')
+    setPending(true)
     try {
       const activeLinks = links.filter(link => link.label.trim() || link.url.trim())
       form.set('bookingLinks', JSON.stringify(activeLinks.map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))))
@@ -63,10 +60,10 @@ export default function EventForm({ event }: { event?: Event }) {
       }
       const response = await fetch(event ? `/api/events/${event.id}` : '/api/events', { method: event ? 'PUT' : 'POST', body: form })
       const result = await response.json()
-      if (!response.ok) { const message = result.error || 'Could not save event.'; setError(message); toast.error(message); return }
+      if (!response.ok) { const message = result.error || 'Could not save event.'; toast.error(message); return }
       toast.success(event ? 'Event updated successfully.' : 'Event saved successfully.')
       router.push('/admin/dashboard?saved=1'); router.refresh()
-    } catch { const message = 'Unable to save. Check your connection and try again.'; setError(message); toast.error(message) }
+    } catch { const message = 'Unable to save. Check your connection and try again.'; toast.error(message) }
     finally { setPending(false) }
   }
   return <div className="event-editor">
@@ -81,7 +78,7 @@ export default function EventForm({ event }: { event?: Event }) {
           <div className="editor-field"><Label htmlFor="event-type">Event type *</Label><Select value={eventType} onValueChange={setEventType}><SelectTrigger id="event-type"><SelectValue/></SelectTrigger><SelectContent>{Array.from(new Set(['Pub talk','Workshop','Panel discussion','Meetup','Other',eventType])).map(type=><SelectItem value={type} key={type}>{type}</SelectItem>)}</SelectContent></Select></div>
         </CardContent></Card>
         <Card id="cover" className="editor-card"><CardHeader><div className="editor-card-icon"><ImagePlus size={18}/></div><CardTitle>Set the scene</CardTitle><CardDescription>A welcoming cover is the first thing guests will see.</CardDescription></CardHeader><CardContent>
-          <div className="editor-upload">{preview ? <img src={preview} alt="Selected event cover preview" width="800" height="450"/> : <div className="editor-upload-placeholder"><ImagePlus size={30}/><strong>Add an event cover</strong><p>A landscape image works best.</p></div>}<Field label={preview ? 'Replace image' : 'Choose image *'} hint="JPG, PNG, or WebP · Maximum 4 MB"><Input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required={!event} onChange={e=>{const file=e.target.files?.[0];if(file && file.size>4*1024*1024){setError('Cover image must be 4 MB or smaller.');e.target.value='';return}if(file){setCoverFile(file);setError('')}}}/></Field></div>
+          <div className="editor-upload">{preview ? <img src={preview} alt="Selected event cover preview" width="800" height="450"/> : <div className="editor-upload-placeholder"><ImagePlus size={30}/><strong>Add an event cover</strong><p>A landscape image works best.</p></div>}<Field label={preview ? 'Replace image' : 'Choose image *'} hint="JPG, PNG, or WebP · Maximum 4 MB"><Input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required={!event} onChange={e=>{const file=e.target.files?.[0];if(file && file.size>4*1024*1024){toast.error('Cover image must be 4 MB or smaller.');e.target.value='';return}if(file){setCoverFile(file)}}}/></Field></div>
           <Field label="Image description *" hint="Describe the image for guests using screen readers."><Input name="coverAlt" defaultValue={event?.coverAlt} placeholder="e.g. Guests sharing ideas around a café table" required minLength={3} maxLength={250}/></Field>
         </CardContent></Card>
         <Card id="schedule" className="editor-card"><CardHeader><div className="editor-card-icon"><CalendarDays size={18}/></div><CardTitle>A time and a place</CardTitle><CardDescription>{comingSoon ? 'Optional for Coming Soon. These details stay hidden until finalized.' : 'All times are in India Standard Time (IST).'}</CardDescription></CardHeader><CardContent>
@@ -100,9 +97,8 @@ export default function EventForm({ event }: { event?: Event }) {
           <Field label="Booking & cancellation terms"><Textarea name="bookingTerms" defaultValue={event?.bookingTerms || ''} rows={3} placeholder="Any booking conditions guests should know before purchasing." maxLength={3000}/></Field>
         </CardContent></Card>
       </fieldset>
-      {error && <div className="editor-error" role="alert" tabIndex={-1} ref={errorRef}><strong>Let’s fix a few details</strong><p>{error}</p></div>}
       </div>
-      <aside className="editor-publish"><Card><CardHeader><CardTitle>Ready when you are.</CardTitle><CardDescription>Keep it private until every detail feels right.</CardDescription></CardHeader><CardContent><div className="editor-field"><Label htmlFor="event-status">Visibility</Label><Select value={status} onValueChange={setStatus} disabled={pending}><SelectTrigger id="event-status"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="COMING_SOON">Coming Soon</SelectItem><SelectItem value="PUBLISHED">Published</SelectItem><SelectItem value="CANCELLED">Cancelled</SelectItem></SelectContent></Select><small>{status==='DRAFT'?'Only admins can see this event.':status==='COMING_SOON'?'Public preview with dates, venue and bookings hidden.':status==='PUBLISHED'?'Visible on your public events page.':'Visible publicly with bookings disabled.'}</small></div><div className="editor-soldout"><div><Label htmlFor="sold-out">Sold out</Label><p>Pause external booking buttons.</p></div><Switch id="sold-out" checked={soldOut} onCheckedChange={setSoldOut} disabled={pending}/></div><Button type="submit" disabled={pending} className="editor-save">{pending?<LoaderCircle className="animate-spin" size={16}/>:<Save size={16}/>} {pending?'Saving…':status==='PUBLISHED'?'Save & publish':'Save event'}</Button><Link href="/admin/dashboard" className="editor-cancel">Cancel and go back</Link><div className="editor-publish-note"><Check size={15}/> You can edit these details later.</div></CardContent></Card><div className="editor-mini-preview"><span className="editor-caption">AT A GLANCE</span>{preview && <img src={preview} alt="" width="300" height="170"/>}<h3>{name || 'Your next great conversation'}</h3><p>{summary || 'Your event summary will appear here.'}</p><span><MapPin size={13}/> Bengaluru · {eventType}</span></div></aside>
+      <aside className="editor-publish"><Card><CardHeader><CardTitle>Ready when you are.</CardTitle><CardDescription>Keep it private until every detail feels right.</CardDescription></CardHeader><CardContent><div className="editor-field"><Label htmlFor="event-status">Visibility</Label><Select value={status} onValueChange={setStatus} disabled={pending}><SelectTrigger id="event-status"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="COMING_SOON">Coming Soon</SelectItem><SelectItem value="PUBLISHED">Published</SelectItem><SelectItem value="CANCELLED">Cancelled</SelectItem></SelectContent></Select><small>{status==='DRAFT'?'Only admins can see this event.':status==='COMING_SOON'?'Public preview with dates, venue and bookings hidden.':status==='PUBLISHED'?'Visible on your public events page.':'Visible publicly with bookings disabled.'}</small></div><div className="editor-soldout"><div><Label htmlFor="sold-out">Sold out</Label><p>Pause external booking buttons.</p></div><Switch id="sold-out" checked={soldOut} onCheckedChange={setSoldOut} disabled={pending}/></div><Button type="submit" disabled={pending} aria-busy={pending} className="editor-save">{pending?<LoaderCircle className="editor-save-spinner" size={16}/>:<Save size={16}/>} {pending?'Saving…':status==='PUBLISHED'?'Save & publish':'Save event'}</Button><Link href="/admin/dashboard" className="editor-cancel">Cancel and go back</Link><div className="editor-publish-note"><Check size={15}/> You can edit these details later.</div></CardContent></Card><div className="editor-mini-preview"><span className="editor-caption">AT A GLANCE</span>{preview && <img src={preview} alt="" width="300" height="170"/>}<h3>{name || 'Your next great conversation'}</h3><p>{summary || 'Your event summary will appear here.'}</p><span><MapPin size={13}/> Bengaluru · {eventType}</span></div></aside>
     </form>
   </div>
 }

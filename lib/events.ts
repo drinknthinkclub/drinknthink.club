@@ -34,8 +34,19 @@ export async function persistEvent(form: FormData, id?: string) {
   try {
     const event = id ? await db().event.update({ where: { id }, data }) : await db().event.create({ data })
     savedId = event.id
-  } catch {
+  } catch (error) {
+    const failure = error as { code?: string; meta?: { driverAdapterError?: { cause?: { originalCode?: string } } } }
+    const code = failure.code
+    const databaseCode = failure.meta?.driverAdapterError?.cause?.originalCode
+    const safeCode = (value: unknown) => typeof value === 'string' && /^[A-Z0-9_]{2,50}$/.test(value) ? value : undefined
+    console.error('event_save_failure', { code: safeCode(code), databaseCode: safeCode(databaseCode) })
     if (uploadedPath) await storageClient().storage.from('event-covers').remove([uploadedPath])
+    if (code === 'P2011' || databaseCode === '23502') {
+      throw new ApiError(500, 'The database still requires finalized event details. Apply the Coming Soon database migration, then save again.')
+    }
+    if (code === 'P2022' || databaseCode === '42703') {
+      throw new ApiError(500, 'The event database needs its latest migrations. Please update the database and try again.')
+    }
     throw new ApiError(500, 'Could not save the event. Please try again.')
   }
   revalidatePath('/events'); revalidatePath('/tickets'); revalidatePath(`/events/${savedId}`)
