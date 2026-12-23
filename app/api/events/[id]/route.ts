@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache'
+import { publicEventWhere } from '../../../../lib/public-events'
 import { db } from '../../../../lib/db'
 import { apiAdmin, ApiError, eventFormData, handleApi, json, sameOrigin } from '../../../../lib/api'
 import { persistEvent } from '../../../../lib/events'
@@ -7,7 +8,7 @@ export const runtime = 'nodejs'
 export async function GET(_: Request, context: Context) {
   return handleApi(async () => {
     const { id } = await context.params
-    const event = await db().event.findFirst({ where: { id, status: { in: ['COMING_SOON', 'PUBLISHED', 'CANCELLED'] } } })
+    const event = await db().event.findFirst({ where: { ...publicEventWhere, id } })
     if (!event) throw new ApiError(404, 'Event not found.')
     return json({ event })
   })

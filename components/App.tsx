@@ -6,6 +6,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import DrinkVideoHero from './DrinkVideoHero'
+import UpcomingEvents from './UpcomingEvents'
 import Philosophy from './Philosophy'
 import ClubLogo from './ClubLogo'
 
@@ -328,6 +329,7 @@ export default function App() {
  <main>
  <DrinkVideoHero/>
  <section className="manifest"><h2><Words>Clock out of work.</Words><br/><span className="stamp">Get curious.</span><br/><Words>Stay for the conversation.</Words></h2><p>One expert takes on an unexpected question. Then the floor is yours. Join us over drinks at a neighbourhood bar in Bengaluru.</p></section>
+ <UpcomingEvents/>
  <section className="flavors talk-format" id="flavors" aria-labelledby="talk-format-title">
   <div className="format-stage">
   <h2 className="flavors-title" id="talk-format-title"><small>THE FORMAT</small>One night.<br/><span className="stamp">Big ideas.</span><br/>Open floor.</h2>
@@ -335,7 +337,7 @@ export default function App() {
    {[
     ['One sharp speaker','A researcher, professor, or practitioner who knows the subject and can make it click.','speaker','52% 48%'],
     ['One wild question','One unexpected idea to get the whole room thinking.','question','44% 47%'],
-    ['Unlimited seats','Come on your own or bring a friend.','room','50% 53%'],
+    ['Limited seats','Come on your own or bring a friend.','room','50% 53%'],
     ['The floor is yours','After the talk, ask a question, push back, or just listen.','discussion','48% 41%'],
     ['Cold drinks','Order something you like and keep the conversation going.','drinks','52% 53%'],
    ].map(([title,body,img,position],i)=><article className="flavor talk-card" key={img} style={{'--tilt':i%2?'4.5deg':'-4.5deg','--frame':position} as CSSProperties}>

@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import ClubLogo from './ClubLogo'
 import SiteNavigation from './SiteNavigation'
 const base='/media/drink-video-hero/'
-const facts=['1 SHARP SPEAKER','1 WILD QUESTION','UNLIMITED SEATS','COLD DRINKS']
+const facts=['1 SHARP SPEAKER','1 WILD QUESTION','40–50 SEATS','COLD DRINKS']
 export default function DrinkVideoHero(){
  const ref=useRef<HTMLVideoElement>(null)
  const [portrait,setPortrait]=useState(false)
