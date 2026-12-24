@@ -8,18 +8,18 @@ export type Professor = {
 };
 export const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 export const defaultSubject =
-  "{{name}}, an invitation to bring {{domain}} beyond the classroom";
+  "A talk on {{domain}} in {{city}}";
 export const defaultTemplate = `Dear {{name}},
 
-I’m {{sender_name}}, {{role}} at DrinknThink. Your work on {{specific_research_or_lecture}} caught our attention, and we’d love to invite you to speak about {{domain}}.
+I’m {{sender_name}}, {{role}} at DrinknThink. I’m writing to ask whether you’d be interested in giving a talk in {{city}}. Your work on {{specific_research_or_lecture}} seems well suited to the conversations we’re hoping to host.
 
-DrinknThink brings expert-led talks to pubs and bars, creating an informal setting where curious people can explore ideas and ask questions. We’re planning a session in {{city}} for {{audience_description}}.
+We bring curious people together at pubs and bars to hear from researchers and ask questions. The audience would be {{audience_description}}, with no specialist knowledge expected.
 
-We’re proposing a 40-minute talk followed by 20 minutes of audience questions, with the topic and date agreed around your interests and availability. This is a paid speaking engagement, and we’d be happy to discuss the honorarium with you.
+The session would be a 40-minute talk and 20 minutes of questions. We’d choose the topic and date together, and agree on an honorarium with you beforehand.
 
-Would you be open to receiving a short event brief?
+Would this be of interest? I’d be happy to send a short brief.
 
-Warm regards,
+Best regards,
 {{sender_name}}
 {{role}}, DrinknThink
 +91 86601 28339
