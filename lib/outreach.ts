@@ -9,7 +9,7 @@ export type Professor = {
 export const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 export const defaultSubject =
   "Professor {{last_name}}, an invitation to bring {{domain}} beyond the classroom";
-export const defaultTemplate = `Dear Professor {{last_name}},
+export const defaultTemplate = `Dear {{name}},
 
 I’m {{sender_name}}, {{role}} at DrinknThink. Your work on {{specific_research_or_lecture}} caught our attention, and we’d love to invite you to speak about {{domain}}.
 
