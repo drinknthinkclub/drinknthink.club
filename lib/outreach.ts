@@ -8,10 +8,10 @@ export type Professor = {
 };
 export const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 export const defaultSubject =
-  "Professor {{last_name}}, an invitation to bring {{topic}} beyond the classroom";
+  "Professor {{last_name}}, an invitation to bring {{domain}} beyond the classroom";
 export const defaultTemplate = `Dear Professor {{last_name}},
 
-I’m {{sender_name}}, {{role}} at DrinknThink. Your work on {{specific_research_or_lecture}} caught our attention, and we’d love to invite you to speak about {{proposed_topic}}.
+I’m {{sender_name}}, {{role}} at DrinknThink. Your work on {{specific_research_or_lecture}} caught our attention, and we’d love to invite you to speak about {{domain}}.
 
 DrinknThink brings expert-led talks to pubs and bars, creating an informal setting where curious people can explore ideas and ask questions. We’re planning a session in {{city}} for {{audience_description}}.
 
@@ -36,14 +36,15 @@ export function personalize(template: string, professor: Professor, details = de
   const name = professor.name
     .replace(/^(?:(?:professor|prof\.?|dr\.?|mrs\.?|mr\.?)\s+)+/i, "")
     .trim();
+  const domain = professor.domain.trim().toLowerCase() || "your field";
   const values: Record<string, string> = {
     ...details,
-    specific_research_or_lecture: professor.research || "",
+    specific_research_or_lecture: professor.research?.trim() || domain,
     proposed_topic: professor.proposedTopic || professor.domain.toLowerCase(),
     name,
     last_name: name.split(/\s+/).at(-1) || name,
-    domain: professor.domain.toLowerCase() || "your field",
-    topic: professor.domain.toLowerCase() || "your field",
+    domain,
+    topic: domain,
   };
   return template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => values[key]?.trim() || placeholder);
 }
