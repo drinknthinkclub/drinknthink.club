@@ -3,6 +3,8 @@ export type Professor = {
   email: string;
   domain: string;
   issue: string;
+  research?: string;
+  proposedTopic?: string;
 };
 export const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 export const defaultSubject =
@@ -21,19 +23,29 @@ Warm regards,
 {{sender_name}}
 {{role}}, DrinknThink
 +91 86601 28339
-connect@drinknthink.com`;
+connect@drinknthink.club`;
 
-export function personalize(template: string, professor: Professor) {
+export const defaultDetails = {
+  sender_name: "Anil",
+  role: "Organizer",
+  city: "Bengaluru",
+  audience_description: "curious adults from diverse backgrounds",
+};
+
+export function personalize(template: string, professor: Professor, details = defaultDetails) {
   const name = professor.name
     .replace(/^(?:(?:professor|prof\.?|dr\.?|mrs\.?|mr\.?)\s+)+/i, "")
     .trim();
   const values: Record<string, string> = {
+    ...details,
+    specific_research_or_lecture: professor.research || "",
+    proposed_topic: professor.proposedTopic || professor.domain.toLowerCase(),
     name,
     last_name: name.split(/\s+/).at(-1) || name,
     domain: professor.domain.toLowerCase() || "your field",
     topic: professor.domain.toLowerCase() || "your field",
   };
-  return template.replace(/\{\{(name|last_name|domain|topic)\}\}/g, (_, key: string) => values[key]);
+  return template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => values[key]?.trim() || placeholder);
 }
 
 // RFC 4180 fields: quoted commas, escaped quotes, CRLF, and embedded newlines.
@@ -81,6 +93,8 @@ export function parseProfessors(source: string): Professor[] {
   const domainIndex = headers.findIndex((h) =>
     ["domain", "field", "subject"].includes(h),
   );
+  const researchIndex = headers.findIndex(h => ["specific research or lecture", "research", "lecture"].includes(h));
+  const proposedTopicIndex = headers.findIndex(h => ["proposed topic"].includes(h));
   if (nameIndex < 0 || emailIndex < 0)
     throw new Error("CSV needs Professor Name (or Name) and email columns.");
   if (rows.length > 500)
@@ -103,6 +117,6 @@ export function parseProfessors(source: string): Professor[] {
             ? "Duplicate email"
             : "";
     if (!issue) seen.add(email);
-    return { name, email, domain, issue };
+    return { name, email, domain, issue, research: values[researchIndex] || "", proposedTopic: values[proposedTopicIndex] || "" };
   });
 }
