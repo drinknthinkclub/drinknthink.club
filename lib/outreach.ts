@@ -6,36 +6,34 @@ export type Professor = {
 };
 export const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 export const defaultSubject =
-  "Invitation to speak at DrinknThink — paid speaking engagement";
-export const defaultTemplate = `Dear Professor {{name}},
+  "Professor {{last_name}}, an invitation to bring {{topic}} beyond the classroom";
+export const defaultTemplate = `Dear Professor {{last_name}},
 
-I’m Anil, Organizer at DrinknThink.
+I’m {{sender_name}}, {{role}} at DrinknThink. Your work on {{specific_research_or_lecture}} caught our attention, and we’d love to invite you to speak about {{proposed_topic}}.
 
-We’d love to invite you to share your expertise in {{domain}} through an accessible talk for a curious audience.
+DrinknThink brings expert-led talks to pubs and bars, creating an informal setting where curious people can explore ideas and ask questions. We’re planning a session in {{city}} for {{audience_description}}.
 
-DrinknThink brings expert-led talks to pubs and bars, creating an informal setting where curious people can explore ideas and ask questions.
-
-We’re planning a session in Bengaluru for a curious adult audience from diverse backgrounds.
-
-We’re proposing a 40-minute talk followed by 20 minutes of audience questions, with the topic and date agreed around your interests and availability.
-
-This is a paid speaking engagement, and we’d be happy to discuss the honorarium with you.
+We’re proposing a 40-minute talk followed by 20 minutes of audience questions, with the topic and date agreed around your interests and availability. This is a paid speaking engagement, and we’d be happy to discuss the honorarium with you.
 
 Would you be open to receiving a short event brief?
 
 Warm regards,
-Anil
-Organizer, DrinknThink
-+91 7289962452
-connect@drinknthink.club`;
+{{sender_name}}
+{{role}}, DrinknThink
++91 86601 28339
+connect@drinknthink.com`;
 
 export function personalize(template: string, professor: Professor) {
   const name = professor.name
     .replace(/^(?:(?:professor|prof\.?|dr\.?|mrs\.?|mr\.?)\s+)+/i, "")
     .trim();
-  return template.replace(/\{\{(name|domain)\}\}/g, (_, key: string) =>
-    key === "name" ? name : professor.domain.toLowerCase() || "your field",
-  );
+  const values: Record<string, string> = {
+    name,
+    last_name: name.split(/\s+/).at(-1) || name,
+    domain: professor.domain.toLowerCase() || "your field",
+    topic: professor.domain.toLowerCase() || "your field",
+  };
+  return template.replace(/\{\{(name|last_name|domain|topic)\}\}/g, (_, key: string) => values[key]);
 }
 
 // RFC 4180 fields: quoted commas, escaped quotes, CRLF, and embedded newlines.
