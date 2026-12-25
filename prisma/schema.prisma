@@ -6,6 +6,8 @@ datasource db {
 }
 model Event {
   id String @id @default(uuid())
+  domainId String?
+  domain Domain? @relation(fields: [domainId], references: [id], onDelete: Restrict)
   name String
   summary String
   description String
@@ -34,4 +36,13 @@ model Event {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, startsAt])
+  @@index([domainId, status, startsAt])
+}
+model Domain {
+  id String @id @default(uuid())
+  name String @unique
+  slug String @unique
+  events Event[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }

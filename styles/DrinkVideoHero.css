@@ -29,6 +29,22 @@
 .drink-film-nav{display:flex;align-items:center;gap:clamp(1rem,2.8vw,3rem)}
 .drink-film-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .2rem;color:#fff3e4;text-decoration:none;font:700 clamp(.85rem,1.25vw,1.1rem)/1.2 var(--title);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 2px 10px #100e0b}
 .drink-film-nav a:hover{color:#ffc52d;text-decoration:underline;text-underline-offset:.35em}
+.nav-events{position:relative}
+.nav-events-heading{display:flex;align-items:center;gap:.2rem}
+.nav-events-heading button{display:grid;place-items:center;min-width:32px;min-height:44px;border:0;background:transparent;color:#fff3e4;cursor:pointer}
+.nav-events-heading button:hover{color:#ffc52d}
+.nav-events-heading button:focus-visible,.nav-topics a:focus-visible{outline:2px solid #ffc52d;outline-offset:2px}
+.nav-topics{position:absolute;top:100%;left:-1rem;z-index:50;min-width:250px;max-height:min(65vh,480px);overflow:auto;padding:.55rem;background:#17150f;border:1px solid #ffffff30;border-radius:12px;box-shadow:0 16px 40px #0005;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.98);transform-origin:top left;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s linear .22s}
+.nav-topics[data-state=open]{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
+.nav-events-heading button svg{transition:transform .22s ease}
+.nav-events-heading button[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.nav-topics,.nav-events-heading button svg{transition:none;transform:none}}
+.drink-film-nav .nav-topics a{display:flex;justify-content:flex-start;min-height:44px;padding:.65rem .8rem;border-radius:6px;font:500 .9rem/1.4 Arial,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap}
+.drink-film-nav .nav-topics a:hover{background:#ffffff12;text-decoration:none}
+.nav-topics>span{display:block;padding:.6rem .8rem;font:400 .85rem/1.4 Arial,sans-serif;color:#c5bdab}
+.mobile-topics{margin-top:1rem;border-top:1px solid #ffffff24}
+.mobile-topics summary{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;color:#ffc52d;font:600 1rem/1.4 Arial,sans-serif;cursor:pointer}
+.mobile-menu-panel .mobile-topics nav a{min-height:44px;font:500 .95rem/1.4 Arial,sans-serif;text-transform:none;letter-spacing:0}
 @media(max-width:640px){
  .drink-film-header{top:12px;left:20px;right:20px;gap:1rem}
  .drink-film-nav{display:grid;grid-template-columns:repeat(2,max-content);column-gap:.9rem;row-gap:0}

@@ -12,7 +12,7 @@ export default function AdminEventList() {
     catch { setSignOutError('Could not sign out. Please try again.') }
   }
   const { events, loading, error } = useEventsApi('/api/admin/events')
-  return <><div className="admin-heading"><div><h1>Your events</h1><p>Create, publish, and manage your conversations.</p></div><Link className="public-button" href="/admin/outreach">Professor invitations</Link><Link className="public-button" href="/admin/events/new">Add event</Link><form action={signOut}><button>Sign out</button></form></div>
+  return <><div className="admin-heading"><div><h1>Your events</h1><p>Create, publish, and manage your conversations.</p></div><Link className="public-button" href="/admin/domains">Manage domains</Link><Link className="public-button" href="/admin/outreach">Professor invitations</Link><Link className="public-button" href="/admin/events/new">Add event</Link><form action={signOut}><button>Sign out</button></form></div>
     {signOutError && <p role="alert">{signOutError}</p>}
     {loading && <p role="status">Loading events…</p>}{error && <p role="alert">{error}</p>}
     {!loading && !error && events.length === 0 && <p>No events yet. Create your first draft to get started.</p>}

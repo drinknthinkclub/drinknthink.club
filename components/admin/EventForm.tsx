@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Checkbox } from '../ui/checkbox'
 import { Switch } from '../ui/switch'
 import { Badge } from '../ui/badge'
+import { useDomains } from '../../lib/domain-client'
 import { amenities } from '../../lib/event-validation'
 import { getBookingLinks } from '../../lib/booking-links'
 function localTime(value: Date | string | null) { if (!value) return ''; return new Date(new Date(value).getTime() + 330 * 60000).toISOString().slice(0, 16) }
@@ -22,6 +23,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="editor-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
 }
 export default function EventForm({ event }: { event?: Event }) {
+  const { domains, loading: domainsLoading, error: domainsError, refresh: refreshDomains } = useDomains()
+  const [domainId, setDomainId] = useState(event?.domainId || '')
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState(event?.status || 'DRAFT')
   const comingSoon = status === 'COMING_SOON'
@@ -51,6 +54,7 @@ export default function EventForm({ event }: { event?: Event }) {
       const activeLinks = links.filter(link => link.label.trim() || link.url.trim())
       form.set('bookingLinks', JSON.stringify(activeLinks.map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))))
       form.set('bookingUrl', '')
+      form.set('domainId', domainId)
       form.set('status', status); form.set('eventType', eventType)
       form.delete('amenities'); selected.forEach(item => form.append('amenities', item))
       if (soldOut) form.set('soldOut', 'on'); else form.delete('soldOut')
@@ -72,6 +76,11 @@ export default function EventForm({ event }: { event?: Event }) {
       <aside className="editor-sidebar"><span className="editor-caption">EVENT SETUP</span><nav aria-label="Event form sections">{sections.map(([id, title], i) => <a key={id} href={`#${id}`}><span>{String(i+1).padStart(2,'0')}</span>{title}</a>)}</nav><div className="editor-tip"><Sparkles size={18}/><strong>Make it inviting.</strong><p>A clear title, a great cover, and the right details help people find their next good conversation.</p></div><Link href="/events" target="_blank" className="editor-back">View public events ↗</Link></aside>
       <div className="editor-sections"><fieldset disabled={pending} className="editor-fieldset">
         <Card id="basics" className="editor-card"><CardHeader><div className="editor-card-icon"><Sparkles size={18}/></div><CardTitle>The essentials</CardTitle><CardDescription>Give people a reason to be curious.</CardDescription></CardHeader><CardContent>
+          <Field label="Domain *" hint="Choose the topic guests will find this event under."><select name="domainId" value={domainId} onChange={event => setDomainId(event.target.value)} required disabled={domainsLoading || Boolean(domainsError)} className="editor-domain-select"><option value="">{domainsLoading ? 'Loading domains…' : 'Select a domain'}</option>{domains.map(domain => <option key={domain.id} value={domain.id}>{domain.name}</option>)}</select></Field>
+          {domainsError && <p className="editor-error" role="alert">{domainsError}</p>}
+          {!domainsLoading && !domainsError && !domains.length && <p>Create a domain before saving this event.</p>}
+          <Link href="/admin/domains" className="editor-back" target="_blank" rel="noopener noreferrer">Create or view domains ↗</Link>
+          <button type="button" className="editor-back" onClick={refreshDomains} disabled={domainsLoading}>Refresh domains</button>
           <Field label="Event name *"><Input name="name" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Why do we dream?" required minLength={3} maxLength={160}/></Field>
           <Field label="Short summary *" hint={`${summary.length}/300 characters · Shown on event cards.`}><Textarea name="summary" value={summary} onChange={e=>setSummary(e.target.value)} placeholder="One or two sentences that make someone want to know more." required minLength={10} maxLength={300} rows={2}/></Field>
           <Field label="About this event *" hint="Share the question, the format, and what guests can expect."><Textarea name="description" defaultValue={event?.description} placeholder="Tell the story behind this gathering…" rows={5} required minLength={20} maxLength={20000}/></Field>
@@ -98,7 +107,7 @@ export default function EventForm({ event }: { event?: Event }) {
         </CardContent></Card>
       </fieldset>
       </div>
-      <aside className="editor-publish"><Card><CardHeader><CardTitle>Ready when you are.</CardTitle><CardDescription>Keep it private until every detail feels right.</CardDescription></CardHeader><CardContent><div className="editor-field"><Label htmlFor="event-status">Visibility</Label><Select value={status} onValueChange={setStatus} disabled={pending}><SelectTrigger id="event-status"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="COMING_SOON">Coming Soon</SelectItem><SelectItem value="PUBLISHED">Published</SelectItem><SelectItem value="CANCELLED">Cancelled</SelectItem></SelectContent></Select><small>{status==='DRAFT'?'Only admins can see this event.':status==='COMING_SOON'?'Public preview with dates, venue and bookings hidden.':status==='PUBLISHED'?'Visible on your public events page.':'Visible publicly with bookings disabled.'}</small></div><div className="editor-soldout"><div><Label htmlFor="sold-out">Sold out</Label><p>Pause external booking buttons.</p></div><Switch id="sold-out" checked={soldOut} onCheckedChange={setSoldOut} disabled={pending}/></div><Button type="submit" disabled={pending} aria-busy={pending} className="editor-save">{pending?<LoaderCircle className="editor-save-spinner" size={16}/>:<Save size={16}/>} {pending?'Saving…':status==='PUBLISHED'?'Save & publish':'Save event'}</Button><Link href="/admin/dashboard" className="editor-cancel">Cancel and go back</Link><div className="editor-publish-note"><Check size={15}/> You can edit these details later.</div></CardContent></Card><div className="editor-mini-preview"><span className="editor-caption">AT A GLANCE</span>{preview && <img src={preview} alt="" width="300" height="170"/>}<h3>{name || 'Your next great conversation'}</h3><p>{summary || 'Your event summary will appear here.'}</p><span><MapPin size={13}/> Bengaluru · {eventType}</span></div></aside>
+      <aside className="editor-publish"><Card><CardHeader><CardTitle>Ready when you are.</CardTitle><CardDescription>Keep it private until every detail feels right.</CardDescription></CardHeader><CardContent><div className="editor-field"><Label htmlFor="event-status">Visibility</Label><Select value={status} onValueChange={setStatus} disabled={pending}><SelectTrigger id="event-status"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="COMING_SOON">Coming Soon</SelectItem><SelectItem value="PUBLISHED">Published</SelectItem><SelectItem value="CANCELLED">Cancelled</SelectItem></SelectContent></Select><small>{status==='DRAFT'?'Only admins can see this event.':status==='COMING_SOON'?'Public preview with dates, venue and bookings hidden.':status==='PUBLISHED'?'Visible on your public events page.':'Visible publicly with bookings disabled.'}</small></div><div className="editor-soldout"><div><Label htmlFor="sold-out">Sold out</Label><p>Pause external booking buttons.</p></div><Switch id="sold-out" checked={soldOut} onCheckedChange={setSoldOut} disabled={pending}/></div><Button type="submit" disabled={pending || domainsLoading || Boolean(domainsError) || !domainId} aria-busy={pending} className="editor-save">{pending?<LoaderCircle className="editor-save-spinner" size={16}/>:<Save size={16}/>} {pending?'Saving…':status==='PUBLISHED'?'Save & publish':'Save event'}</Button><Link href="/admin/dashboard" className="editor-cancel">Cancel and go back</Link><div className="editor-publish-note"><Check size={15}/> You can edit these details later.</div></CardContent></Card><div className="editor-mini-preview"><span className="editor-caption">AT A GLANCE</span>{preview && <img src={preview} alt="" width="300" height="170"/>}<h3>{name || 'Your next great conversation'}</h3><p>{summary || 'Your event summary will appear here.'}</p><span><MapPin size={13}/> Bengaluru · {eventType}</span></div></aside>
     </form>
   </div>
 }

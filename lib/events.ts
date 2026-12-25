@@ -9,6 +9,8 @@ export async function persistEvent(form: FormData, id?: string) {
   try { bookingLinks = JSON.parse(String(form.get('bookingLinks') || '[]')) } catch { throw new ApiError(400, 'Invalid booking links.') }
   const parsed = eventSchema.safeParse({ ...Object.fromEntries(form), bookingLinks, amenities: form.getAll('amenities'), soldOut: form.get('soldOut') === 'on' })
   if (!parsed.success) throw new ApiError(400, parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; '))
+  const domain = await db().domain.findUnique({ where: { id: parsed.data.domainId }, select: { id: true } })
+  if (!domain) throw new ApiError(400, 'Select an existing event domain.')
   const existing = id ? await db().event.findUnique({ where: { id } }) : null
   if (id && !existing) throw new ApiError(404, 'Event not found.')
   let coverUrl = existing?.coverUrl || ''

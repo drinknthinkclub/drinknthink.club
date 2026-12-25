@@ -5,6 +5,7 @@ const optionalText = (max: number) => z.string().trim().max(max)
 const webUrl = z.string().url().refine(value => { try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password } catch { return false } }, 'Use an HTTPS URL')
 export const bookingLinkSchema = z.object({ label: z.string().trim().min(1).max(60), url: webUrl })
 export const eventSchema = z.object({
+  domainId: z.string().uuid('Select an event domain.'),
   name: z.string().trim().min(3).max(160), summary: z.string().trim().min(10).max(300),
   description: z.string().trim().min(20).max(20000), coverAlt: z.string().trim().min(3).max(250),
   eventType: z.string().trim().min(2).max(80), amenities: z.array(z.enum(amenities)).max(6),
